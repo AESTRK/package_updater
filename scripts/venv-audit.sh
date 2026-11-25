@@ -43,9 +43,19 @@ log_ok() { printf "${GREEN}%s${NC}\n" "$*"; }
 log_warn() { printf "${YELLOW}%s${NC}\n" "$*"; }
 log_err() { printf "${RED}%s${NC}\n" "$*"; }
 
+INSTALLER_SCRIPTS="${INSTALLER_ROOT:-$HOME/XcodeProjects/installer}/scripts"
+# shellcheck source=../../installer/scripts/resolve-stack-python.sh
+if [[ -f "${INSTALLER_SCRIPTS}/resolve-stack-python.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "${INSTALLER_SCRIPTS}/resolve-stack-python.sh"
+fi
+
 resolve_python() {
+  if declare -F resolve_stack_python >/dev/null 2>&1; then
+    resolve_stack_python && return 0
+  fi
   local c
-  for c in /opt/homebrew/bin/python3.14 /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+  for c in /opt/homebrew/bin/python3.15 /opt/homebrew/bin/python3 /usr/local/bin/python3; do
     [[ -x "$c" ]] && { echo "$c"; return 0; }
   done
   command -v python3
