@@ -4,7 +4,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
-CONFIG_ROOT="${ALPHA_LAGOON_CONFIG_ROOT:-$HOME/XcodeProjects/config_manager/config}"
+# shellcheck source=../../config_manager/config/scripts/locate_config_root.sh
+source "${REPO_ROOT}/../config_manager/config/scripts/locate_config_root.sh"
+CONFIG_ROOT="$(locate_alphalagoon_config_root "$REPO_ROOT")"
 # shellcheck source=/dev/null
 source "$CONFIG_ROOT/scripts/stack_paths.sh"
 MATRIX_NAME="pip_matrix.txt"

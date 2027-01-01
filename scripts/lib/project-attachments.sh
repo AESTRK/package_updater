@@ -3,9 +3,14 @@
 
 project_attachments_init() {
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)"
+  REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+  # shellcheck source=../../../config_manager/config/scripts/locate_config_root.sh
+  source "${REPO_ROOT}/../config_manager/config/scripts/locate_config_root.sh"
+  CONFIG_ROOT="$(locate_alphalagoon_config_root "$REPO_ROOT")"
+  export ALPHA_LAGOON_CONFIG_ROOT="$CONFIG_ROOT"
   if [[ -z "${PROJECTS_ROOT:-}" ]]; then
-    local manifest="${ALPHA_LAGOON_CONFIG_ROOT:-}/generated/launcher_manifest.json"
-    if [[ -z "${ALPHA_LAGOON_CONFIG_ROOT:-}" || ! -f "$manifest" ]]; then
+    local manifest="${CONFIG_ROOT}/generated/launcher_manifest.json"
+    if [[ ! -f "$manifest" ]]; then
       echo "ERREUR: PROJECTS_ROOT absent et launcher_manifest.json introuvable" >&2
       return 1
     fi
@@ -20,8 +25,6 @@ print(os.path.expanduser(str(base)))
 PY
 )"
   fi
-  REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-  CONFIG_ROOT="${ALPHA_LAGOON_CONFIG_ROOT:-$HOME/XcodeProjects/config_manager/config}"
   if [[ -n "${REQUIREMENTS_MATRIX:-}" ]]; then
     DEFAULT_MATRIX="$REQUIREMENTS_MATRIX"
   else

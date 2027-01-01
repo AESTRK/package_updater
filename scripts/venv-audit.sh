@@ -3,10 +3,15 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
+# shellcheck source=../../config_manager/config/scripts/locate_config_root.sh
+source "${REPO_ROOT}/../config_manager/config/scripts/locate_config_root.sh"
+CONFIG_ROOT="$(locate_alphalagoon_config_root "$REPO_ROOT")"
+export ALPHA_LAGOON_CONFIG_ROOT="$CONFIG_ROOT"
 
 if [[ -z "${PROJECTS_ROOT:-}" ]]; then
-  _manifest="${ALPHA_LAGOON_CONFIG_ROOT:-}/generated/launcher_manifest.json"
-  if [[ -z "${ALPHA_LAGOON_CONFIG_ROOT:-}" || ! -f "$_manifest" ]]; then
+  _manifest="${CONFIG_ROOT}/generated/launcher_manifest.json"
+  if [[ ! -f "$_manifest" ]]; then
     echo "ERREUR: PROJECTS_ROOT absent et launcher_manifest.json introuvable" >&2
     exit 1
   fi
@@ -21,9 +26,7 @@ print(os.path.expanduser(str(base)))
 PY
 )"
 fi
-REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$HOME/XcodeProjects/package_updater}"
 LOG_BASE_DIR="${LOG_BASE_DIR:-$HOME/AlphaLagoon/_logs_XcodeProjects/package_updater}"
-CONFIG_ROOT="${ALPHA_LAGOON_CONFIG_ROOT:-$HOME/XcodeProjects/config_manager/config}"
 # shellcheck source=/dev/null
 source "$CONFIG_ROOT/scripts/stack_paths.sh"
 DEFAULT_MATRIX="$(stack_pip_matrix)"
@@ -58,7 +61,7 @@ log_ok() { printf "${GREEN}%s${NC}\n" "$*"; }
 log_warn() { printf "${YELLOW}%s${NC}\n" "$*"; }
 log_err() { printf "${RED}%s${NC}\n" "$*"; }
 
-INSTALLER_SCRIPTS="${INSTALLER_ROOT:-$HOME/XcodeProjects/installer}/scripts"
+INSTALLER_SCRIPTS="${INSTALLER_ROOT:-$(cd "$REPO_ROOT/.." && pwd)/installer}/scripts"
 # shellcheck source=../../installer/scripts/resolve-stack-python.sh
 if [[ -f "${INSTALLER_SCRIPTS}/resolve-stack-python.sh" ]]; then
   # shellcheck source=/dev/null
@@ -371,7 +374,7 @@ audit_native_backtest_extensions() {
   if [[ "$missing" -gt 0 ]]; then
     log_warn "$missing venv(s) sans algo_backtest — les GUIs ne démarreront pas depuis le launcher."
     echo "Correctif (installateur Python « .venv · recréer · Tout » inclut l’étape, ou manuel) :"
-    echo "  bash \"\$HOME/XcodeProjects/installer/scripts/build_backtest_extensions.sh\""
+    echo "  bash \"$(cd "$REPO_ROOT/.." && pwd)/installer/scripts/build_backtest_extensions.sh\""
     echo "  # ou : cd ~/RustroverProjects/algo_backtest && bash scripts/build_python_extension.sh"
   else
     log_ok "Extensions backtest présentes dans les .venv concernés."
