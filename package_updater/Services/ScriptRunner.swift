@@ -60,6 +60,12 @@ final class ScriptRunner: ObservableObject {
         let script = UpdaterPaths.script(forMode: mode)
         guard !isRunning else { return }
 
+        guard RequiredManifestLayout.loadIfAvailable() != nil else {
+            statusMessage = "install_manifest / launcher_manifest indisponible"
+            append("ERREUR: manifests absents — audit / venv refusés (aucune racine projet inventée).\n")
+            return
+        }
+
         guard FileManager.default.fileExists(atPath: script.path) else {
             statusMessage = "Script introuvable"
             append(

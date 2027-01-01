@@ -17,10 +17,12 @@ enum UpdaterPaths {
         if let env, !env.isEmpty {
             return URL(fileURLWithPath: (env as NSString).expandingTildeInPath, isDirectory: true)
         }
-        let dev = URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent("XcodeProjects/package_updater", isDirectory: true)
-        if FileManager.default.fileExists(atPath: dev.path) {
-            return dev
+        if let layout = RequiredManifestLayout.loadIfAvailable() {
+            let dev = URL(fileURLWithPath: layout.layout.xcodeBase, isDirectory: true)
+                .appendingPathComponent("package_updater", isDirectory: true)
+            if FileManager.default.fileExists(atPath: dev.path) {
+                return dev
+            }
         }
         return Bundle.main.bundleURL.deletingLastPathComponent()
     }()
@@ -32,7 +34,10 @@ enum UpdaterPaths {
     }
 
     static var configDataDir: URL {
-        AlphaLagoonPaths.configDataDir()
+        if let configDir = RequiredManifestLayout.loadIfAvailable()?.layout.configDir {
+            return URL(fileURLWithPath: configDir, isDirectory: true)
+        }
+        return AlphaLagoonPaths.configDataDir()
     }
 
     static var requirementsMatrixURL: URL {
@@ -90,8 +95,12 @@ enum UpdaterPaths {
         if let env, !env.isEmpty {
             return URL(fileURLWithPath: (env as NSString).expandingTildeInPath, isDirectory: true)
         }
-        return URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent("XcodeProjects/installer", isDirectory: true)
+        if let xcodeBase = RequiredManifestLayout.loadIfAvailable()?.layout.xcodeBase {
+            return URL(fileURLWithPath: xcodeBase, isDirectory: true)
+                .appendingPathComponent("installer", isDirectory: true)
+        }
+        return Bundle.main.bundleURL.deletingLastPathComponent()
+            .appendingPathComponent("installer", isDirectory: true)
     }()
 
     static var runsLogBase: URL {

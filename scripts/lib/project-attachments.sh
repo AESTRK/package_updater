@@ -3,7 +3,23 @@
 
 project_attachments_init() {
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)"
-  PROJECTS_ROOT="${PROJECTS_ROOT:-$HOME/PycharmProjects}"
+  if [[ -z "${PROJECTS_ROOT:-}" ]]; then
+    local manifest="${ALPHA_LAGOON_CONFIG_ROOT:-}/generated/launcher_manifest.json"
+    if [[ -z "${ALPHA_LAGOON_CONFIG_ROOT:-}" || ! -f "$manifest" ]]; then
+      echo "ERREUR: PROJECTS_ROOT absent et launcher_manifest.json introuvable" >&2
+      return 1
+    fi
+    PROJECTS_ROOT="$(python3 - "$manifest" <<'PY'
+import json, os, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    data = json.load(f)
+base = data.get("python_base")
+if not base:
+    raise SystemExit("launcher_manifest.json: python_base manquant")
+print(os.path.expanduser(str(base)))
+PY
+)"
+  fi
   REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
   CONFIG_ROOT="${ALPHA_LAGOON_CONFIG_ROOT:-$HOME/XcodeProjects/config_manager/config}"
   if [[ -n "${REQUIREMENTS_MATRIX:-}" ]]; then

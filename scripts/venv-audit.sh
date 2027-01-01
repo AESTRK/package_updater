@@ -1,11 +1,26 @@
 #!/bin/bash
 # Audit des .venv vs matrice — log horodaté FR (+ audit_matrix_refresh.tsv pour MAJ auto).
-set -u
-set -o pipefail
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PROJECTS_ROOT="${PROJECTS_ROOT:-$HOME/PycharmProjects}"
+if [[ -z "${PROJECTS_ROOT:-}" ]]; then
+  _manifest="${ALPHA_LAGOON_CONFIG_ROOT:-}/generated/launcher_manifest.json"
+  if [[ -z "${ALPHA_LAGOON_CONFIG_ROOT:-}" || ! -f "$_manifest" ]]; then
+    echo "ERREUR: PROJECTS_ROOT absent et launcher_manifest.json introuvable" >&2
+    exit 1
+  fi
+  PROJECTS_ROOT="$(python3 - "$_manifest" <<'PY'
+import json, os, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    data = json.load(f)
+base = data.get("python_base")
+if not base:
+    raise SystemExit("launcher_manifest.json: python_base manquant")
+print(os.path.expanduser(str(base)))
+PY
+)"
+fi
 REPO_ROOT="${PACKAGE_UPDATER_ROOT:-$HOME/XcodeProjects/package_updater}"
 LOG_BASE_DIR="${LOG_BASE_DIR:-$HOME/AlphaLagoon/_logs_XcodeProjects/package_updater}"
 CONFIG_ROOT="${ALPHA_LAGOON_CONFIG_ROOT:-$HOME/XcodeProjects/config_manager/config}"

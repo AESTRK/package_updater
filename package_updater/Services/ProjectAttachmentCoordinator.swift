@@ -35,6 +35,15 @@ enum ProjectAttachmentCoordinator {
     static func promptAndAttach(runner: ScriptRunner, matrix: RequirementsMatrixStore) {
         guard PackageUpdaterActions.saveMatrixIfNeeded(matrix) else { return }
         guard !runner.isRunning else { return }
+        guard RequiredManifestLayout.loadIfAvailable() != nil else {
+            runner.beginManualOperation(title: "Découverte nouveaux projets…")
+            runner.endManualOperation(
+                exitCode: 1,
+                successMessage: "",
+                failurePrefix: "manifests absents — aucune racine projet inventée"
+            )
+            return
+        }
 
         runner.beginManualOperation(title: "Découverte nouveaux projets…")
 

@@ -6,6 +6,15 @@ struct PackageUpdaterApp: App {
     @StateObject private var runner = ScriptRunner()
     @StateObject private var matrix = RequirementsMatrixStore()
 
+    init() {
+        do {
+            _ = try RequiredManifestLayout.load()
+        } catch {
+            fputs("[package_updater] MANIFEST_LAYOUT_MISSING \(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             PackageUpdaterAppRoot(runner: runner, matrix: matrix)
